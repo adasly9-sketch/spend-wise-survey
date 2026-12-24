@@ -173,12 +173,12 @@ function QuestionnairePage() {
             <aside
               id="translation-notice"
               aria-labelledby="translation-notice-title"
-              className="max-h-[calc(100dvh-8rem)] w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-destructive bg-destructive p-4 text-destructive-foreground shadow-sm"
+              className="max-h-[calc(100dvh-8rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border-2 border-destructive bg-card p-5 text-foreground shadow-sm"
             >
-              <h2 id="translation-notice-title" className="text-sm font-semibold">
+              <h2 id="translation-notice-title" className="text-base font-bold leading-snug">
                 {t("q_translation_title")}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed">
+              <p className="mt-3 text-base leading-7">
                 {t("q_translation_note")}
               </p>
             </aside>
