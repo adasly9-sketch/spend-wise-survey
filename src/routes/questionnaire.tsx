@@ -62,6 +62,7 @@ function QuestionnairePage() {
   const [answers, setAnswers] = useState<Answers>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [translationNoticeOpen, setTranslationNoticeOpen] = useState(false);
 
   const total = BIG5_ITEMS.length;
   const pages = useMemo(() => buildPages(total), [total]);
@@ -157,17 +158,32 @@ function QuestionnairePage() {
           </p>
         </header>
 
-        <aside
-          aria-labelledby="translation-notice-title"
-          className="mb-6 rounded-2xl border border-primary/30 bg-secondary p-4 text-foreground shadow-sm xl:fixed xl:right-4 xl:top-24 xl:w-56"
-        >
-          <h2 id="translation-notice-title" className="text-sm font-semibold">
-            {t("q_translation_title")}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed">
-            {t("q_translation_note")}
-          </p>
-        </aside>
+        <div className="fixed right-4 top-16 z-40 flex flex-col items-end gap-2">
+          <button
+            type="button"
+            aria-label={t("q_translation_title")}
+            aria-expanded={translationNoticeOpen}
+            aria-controls="translation-notice"
+            onClick={() => setTranslationNoticeOpen((open) => !open)}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/30 bg-secondary text-xl font-bold text-foreground shadow-sm transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <span aria-hidden="true">!</span>
+          </button>
+          {translationNoticeOpen ? (
+            <aside
+              id="translation-notice"
+              aria-labelledby="translation-notice-title"
+              className="max-h-[calc(100dvh-8rem)] w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-primary/30 bg-secondary p-4 text-foreground shadow-sm"
+            >
+              <h2 id="translation-notice-title" className="text-sm font-semibold">
+                {t("q_translation_title")}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed">
+                {t("q_translation_note")}
+              </p>
+            </aside>
+          ) : null}
+        </div>
 
         {/* Progress bar */}
         <div className="sticky top-0 z-10 -mx-4 bg-background/90 px-4 py-3 backdrop-blur">
