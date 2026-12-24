@@ -165,7 +165,7 @@ function QuestionnairePage() {
             aria-expanded={translationNoticeOpen}
             aria-controls="translation-notice"
             onClick={() => setTranslationNoticeOpen((open) => !open)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/30 bg-secondary text-xl font-bold text-foreground shadow-sm transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-destructive bg-destructive text-xl font-bold text-destructive-foreground shadow-sm transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <span aria-hidden="true">!</span>
           </button>
