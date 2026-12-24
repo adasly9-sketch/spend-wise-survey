@@ -157,6 +157,18 @@ function QuestionnairePage() {
           </p>
         </header>
 
+        <aside
+          aria-labelledby="translation-notice-title"
+          className="mb-6 rounded-2xl border border-primary/30 bg-secondary p-4 text-foreground shadow-sm xl:fixed xl:right-4 xl:top-24 xl:w-56"
+        >
+          <h2 id="translation-notice-title" className="text-sm font-semibold">
+            {t("q_translation_title")}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed">
+            {t("q_translation_note")}
+          </p>
+        </aside>
+
         {/* Progress bar */}
         <div className="sticky top-0 z-10 -mx-4 bg-background/90 px-4 py-3 backdrop-blur">
           <div className="mx-auto max-w-2xl">

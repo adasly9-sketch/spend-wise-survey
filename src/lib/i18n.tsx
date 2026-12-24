@@ -143,6 +143,8 @@ const dict: Record<Lang, Dict> = {
 
     // Questionnaire
     questionnaire_title: "Questionnaire",
+    q_translation_title: "Please turn off automatic translation",
+    q_translation_note: "Please turn off Google Translate or your browser’s automatic translation and select your language using the selector in the top-right corner of this website. Automatic translation can change the meaning of the questions.",
     questionnaire_intro:
       "Part 2 of the study. Read each statement and choose how much you agree or disagree. There are no right or wrong answers — answer honestly and go with your first impression.",
     percent_complete: "{n}% complete",
@@ -383,6 +385,8 @@ const dict: Record<Lang, Dict> = {
       "Anonim akademik araştırma · Kimliği belirleyen hiçbir bilgi toplanmaz.",
 
     questionnaire_title: "Sorular",
+    q_translation_title: "Lütfen otomatik çeviriyi kapatın",
+    q_translation_note: "Lütfen Google Translate’i veya tarayıcınızın otomatik çevirisini kapatın ve bu web sitesinin sağ üst köşesindeki dil seçiciden dilinizi seçin. Otomatik çeviri soruların anlamını değiştirebilir.",
     questionnaire_intro:
       "Çalışmanın 2. bölümü. Her ifadeyi okuyun ve ne kadar katılıp katılmadığınızı seçin. Doğru ya da yanlış cevap yoktur — dürüstçe ve ilk izleniminize göre yanıtlayın.",
     percent_complete: "%{n} tamamlandı",
@@ -622,6 +626,8 @@ const dict: Record<Lang, Dict> = {
       "Anonimowe badanie akademickie · Nie są zbierane żadne dane osobowe.",
 
     questionnaire_title: "Kwestionariusz",
+    q_translation_title: "Wyłącz automatyczne tłumaczenie",
+    q_translation_note: "Wyłącz Tłumacza Google lub automatyczne tłumaczenie w przeglądarce i wybierz język za pomocą menu w prawym górnym rogu tej strony. Automatyczne tłumaczenie może zmienić znaczenie pytań.",
     questionnaire_intro:
       "Część 2 badania. Przeczytaj każde stwierdzenie i wybierz, w jakim stopniu się z nim zgadzasz. Nie ma prawidłowych ani nieprawidłowych odpowiedzi — odpowiadaj szczerze, kierując się pierwszym wrażeniem.",
     percent_complete: "{n}% ukończono",
