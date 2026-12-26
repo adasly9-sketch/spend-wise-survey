@@ -1,7 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
+import { surveyAccessOptions } from "@/lib/survey-access";
+import { SurveyAccessGate, SurveyAccessError } from "@/components/SurveyAccessGate";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(surveyAccessOptions()),
+  errorComponent: SurveyAccessError,
+  notFoundComponent: SurveyAccessError,
   head: () => ({
     meta: [
       { title: "Research Consent Form — Personality & Everyday Behaviour Study" },
@@ -23,7 +28,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: ConsentPage,
+  component: () => <SurveyAccessGate><ConsentPage /></SurveyAccessGate>,
 });
 
 function ConsentPage() {
@@ -91,6 +96,7 @@ function ConsentPage() {
           <Section title={t("consent_h_privacy")}>
             <p>{t("consent_privacy_1")}</p>
             <p>{t("consent_privacy_2")}</p>
+            <p>{t("consent_ip_notice")}</p>
           </Section>
 
           <Section title={t("consent_h_risks")}>

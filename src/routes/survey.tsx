@@ -1,8 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useT } from "@/lib/i18n";
+import { surveyAccessOptions } from "@/lib/survey-access";
+import { SurveyAccessGate, SurveyAccessError } from "@/components/SurveyAccessGate";
 
 export const Route = createFileRoute("/survey")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(surveyAccessOptions()),
+  errorComponent: SurveyAccessError,
+  notFoundComponent: SurveyAccessError,
   head: () => ({
     meta: [
       { title: "Survey — Physical-Appearance Spending Study" },
@@ -21,7 +26,7 @@ export const Route = createFileRoute("/survey")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: SurveyPage,
+  component: () => <SurveyAccessGate><SurveyPage /></SurveyAccessGate>,
 });
 
 // Stored values stay identical across languages so the data records never change.

@@ -1,15 +1,22 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useMemo, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   BIG5_ITEMS,
   LIKERT_OPTIONS,
-  computeScores,
   type Answers,
 } from "@/lib/big5";
 import { useT } from "@/lib/i18n";
+import { submitSurvey } from "@/lib/survey-submission.functions";
+import { surveySubmissionSchema } from "@/lib/survey-submission";
+import { surveyAccessOptions } from "@/lib/survey-access";
+import { SurveyAccessGate, SurveyAccessError } from "@/components/SurveyAccessGate";
 
 export const Route = createFileRoute("/questionnaire")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(surveyAccessOptions()),
+  errorComponent: SurveyAccessError,
+  notFoundComponent: SurveyAccessError,
   head: () => ({
     meta: [
       { title: "Questionnaire — Physical-Appearance Spending Study" },
@@ -28,7 +35,7 @@ export const Route = createFileRoute("/questionnaire")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: QuestionnairePage,
+  component: () => <SurveyAccessGate><QuestionnairePage /></SurveyAccessGate>,
 });
 
 interface Part1Payload {
@@ -60,7 +67,12 @@ function QuestionnairePage() {
   const { t, tBig5 } = useT();
   const [pageIndex, setPageIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
-  const [submitting, setSubmitting] = useState(false);
+  const save = useServerFn(submitSurvey);
+  const mutation = useMutation({ mutationFn: save, retry: false });
+  const queryClient = useQueryClient();
+  const submissionId = useRef<string | null>(null);
+  const submitting = mutation.isPending;
+  const [limitReached, setLimitReached] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [translationNoticeOpen, setTranslationNoticeOpen] = useState(false);
 
@@ -93,36 +105,42 @@ function QuestionnairePage() {
   };
 
   const handleSubmit = async () => {
+    if (submitting || limitReached) return;
     if (answeredCount < total) {
       setError(t("q_error_all"));
       return;
     }
-    setSubmitting(true);
     setError(null);
 
     let part1: Part1Payload | null = null;
+    let consented = false;
     try {
       const raw = localStorage.getItem("thesis-survey-part1");
       if (raw) part1 = JSON.parse(raw) as Part1Payload;
+      const consent = localStorage.getItem("thesis-consent");
+      consented = consent ? JSON.parse(consent).consented === true : false;
     } catch {
       /* ignore */
     }
 
-    const scores = computeScores(answers);
-
-    const { error: insertError } = await supabase.from("survey_responses").insert({
-      age: part1?.age ?? null,
-      gender: part1?.gender ?? null,
-      nationality: part1?.nationality ?? null,
-      spend_range: part1?.spendRange ?? null,
-      career: part1?.career ?? null,
-      email: part1?.email ?? null,
-      answers,
-      scores: scores as unknown as Record<string, number>,
+    submissionId.current ??= crypto.randomUUID();
+    const input = surveySubmissionSchema.safeParse({
+      submissionId: submissionId.current, consented, part1, answers,
     });
+    if (!input.success) {
+      setError(t("q_error_part1"));
+      return;
+    }
 
-    if (insertError) {
-      setSubmitting(false);
+    try {
+      const result = await mutation.mutateAsync({ data: input.data });
+      if (result !== "saved") {
+        setLimitReached(result === "limit_reached");
+        setError(t(result === "limit_reached" ? "q_error_limit" : "q_error_save"));
+        if (result === "limit_reached") queryClient.setQueryData(["survey-access"], "blocked");
+        return;
+      }
+    } catch {
       setError(t("q_error_save"));
       return;
     }
@@ -133,7 +151,9 @@ function QuestionnairePage() {
       /* ignore */
     }
 
-    navigate({ to: "/debriefing" });
+    // Leave the completed study before rechecking its allowance.
+    await navigate({ to: "/debriefing" });
+    await queryClient.invalidateQueries({ queryKey: ["survey-access"] });
   };
 
   return (
@@ -262,7 +282,7 @@ function QuestionnairePage() {
         </div>
 
         {error ? (
-          <p className="mt-4 text-center text-sm font-medium text-destructive">
+          <p role="alert" className="mt-4 text-center text-sm font-medium text-destructive">
             {error}
           </p>
         ) : null}
@@ -296,7 +316,7 @@ function QuestionnairePage() {
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={submitting || answeredCount < total}
+              disabled={submitting || limitReached || answeredCount < total}
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? t("submitting") : t("submit")}

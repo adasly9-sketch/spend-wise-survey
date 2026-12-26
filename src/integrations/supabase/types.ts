@@ -54,12 +54,31 @@ export type Database = {
         }
         Relationships: []
       }
+      survey_submission_limits: {
+        Row: {
+          ip_hash: string
+          submission_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          ip_hash: string
+          submission_ids?: string[]
+        }
+        Update: {
+          ip_hash?: string
+          submission_ids?: string[]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      submit_limited_survey: {
+        Args: { p_ip_hash: string; p_response: Json; p_submission_id: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
